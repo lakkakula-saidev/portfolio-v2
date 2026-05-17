@@ -1,10 +1,11 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Grid } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import StackPlane from "./StackPlane";
-import StackCertPanel from "./StackCertPanel";
+import SolarSun from "./SolarSun";
+import SolarStarField from "./SolarStarField";
+import SolarPlanet, { type SolarPlanetProps } from "./SolarPlanet";
+import CertBody from "./CertBody";
 
 // ── Mood system ─────────────────────────────────────────────────────────────
 type Mood = "daylight" | "midnight" | "blueprint";
@@ -36,110 +37,90 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-// ── Data ────────────────────────────────────────────────────────────────────
-const GROUPS = [
+// ── Planet data ─────────────────────────────────────────────────────────────
+type PlanetConfig = Omit<SolarPlanetProps,
+  "activePlanetRef" | "reducedMotion" | "planetIndex"
+>;
+
+const PLANETS: PlanetConfig[] = [
   {
-    index: 0,
-    displayIndex: "01",
-    label: "LANGUAGES",
-    items: ["TypeScript", "Python", "Kotlin", "Dart", "SQL", "Java"],
-    isPrimary: false,
-    position: [-3.5, 0, 0.5] as [number, number, number],
-  },
-  {
-    index: 1,
-    displayIndex: "02",
     label: "AI & ML",
-    items: ["RAG pipelines", "LangChain", "OpenAI APIs", "Scikit-learn", "NumPy", "Agentic AI"],
+    displayIndex: "02",
     isPrimary: true,
-    position: [0, 0, 1.5] as [number, number, number],
+    color: "#4A90D9",
+    radius: 0.75,
+    orbitRadius: 2.2,
+    speed: 1 / 25,
+    initialPhase: 0,
+    items: ["RAG pipelines", "LangChain", "OpenAI APIs", "Scikit-learn", "NumPy", "Agentic AI"],
   },
   {
-    index: 2,
-    displayIndex: "03",
     label: "CLOUD & DEVOPS",
+    displayIndex: "03",
+    color: "#7DE8E8",
+    radius: 0.65,
+    orbitRadius: 3.4,
+    speed: -(1 / 38),
+    initialPhase: Math.PI * 0.4,
     items: ["AWS", "Azure", "Docker", "Kubernetes", "Terraform", "CI/CD", "Linux"],
-    isPrimary: false,
-    position: [-3.2, 0, -1.5] as [number, number, number],
   },
   {
-    index: 3,
-    displayIndex: "04",
+    label: "LANGUAGES",
+    displayIndex: "01",
+    color: "#E8C97A",
+    radius: 0.60,
+    orbitRadius: 4.4,
+    speed: 1 / 55,
+    initialPhase: Math.PI * 0.9,
+    items: ["TypeScript", "Python", "Kotlin", "Dart", "SQL", "Java"],
+  },
+  {
     label: "BACKEND",
+    displayIndex: "04",
+    color: "#C88B3A",
+    radius: 0.55,
+    orbitRadius: 5.2,
+    speed: -(1 / 70),
+    initialPhase: Math.PI * 1.4,
     items: ["Spring Boot", "NestJS", "FastAPI", "Node.js", "gRPC"],
-    isPrimary: false,
-    position: [3.2, 0, -1.5] as [number, number, number],
   },
   {
-    index: 4,
-    displayIndex: "05",
     label: "FRONTEND & MOBILE",
+    displayIndex: "05",
+    color: "#9B59FF",
+    radius: 0.50,
+    orbitRadius: 6.2,
+    speed: 1 / 90,
+    initialPhase: Math.PI * 1.8,
     items: ["React", "Flutter", "Zustand", "TanStack Query", "Tailwind"],
-    isPrimary: false,
-    position: [3.5, 0, 0.5] as [number, number, number],
   },
 ];
 
 const CERTS = [
-  "AWS SOLUTIONS ARCHITECT ASSOCIATE",
-  "IBM RAG & AGENTIC AI",
-  "MICROSOFT AZURE — PAAS & CONTAINERS",
+  { cert: "AWS SOLUTIONS ARCHITECT ASSOCIATE", year: "2024" },
+  { cert: "IBM RAG & AGENTIC AI",              year: "2024" },
+  { cert: "MICROSOFT AZURE — PAAS & CONTAINERS", year: "2023" },
 ];
 
-const CERT_POSITION: [number, number, number] = [0, -3.5, 0];
-
-// ── Camera controller ────────────────────────────────────────────────────────
-// Reads window.scrollY every frame, lerps camera Y downward.
-// camera.lookAt() maintains consistent 18° downward pitch throughout scroll.
-function CameraController({ reducedMotion }: { reducedMotion: boolean }) {
-  const { camera } = useThree();
-
-  useFrame((_, delta) => {
-    if (reducedMotion) return;
-    const scrollY = window.scrollY;
-    const targetY = 4 - scrollY * 0.012;
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, Math.min(delta * 4, 1));
-    // Always look 4 units below current camera Y → maintains ~18° pitch regardless of Y position
-    camera.lookAt(0, camera.position.y - 4, 0);
-  });
-
-  return null;
-}
-
-// ── Scene group with idle Y-axis drift ──────────────────────────────────────
-function SceneGroup({
+// ── Scroll-driven Y rotation ─────────────────────────────────────────────────
+function ScrollRotator({
+  groupRef,
+  activePlanetRef,
   reducedMotion,
-  inkColor,
-  children,
 }: {
+  groupRef: React.RefObject<THREE.Group | null>;
+  activePlanetRef: React.MutableRefObject<number | null>;
   reducedMotion: boolean;
-  inkColor: string;
-  children: React.ReactNode;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
-
   useFrame((_, delta) => {
-    if (reducedMotion || !groupRef.current) return;
-    // delta-based: ~80s full rotation (2π / 0.08 ≈ 78.5s)
-    groupRef.current.rotation.y += delta * 0.08;
+    const group = groupRef.current;
+    if (!group || reducedMotion) return;
+    // Pause rotation while any planet is focused
+    if (activePlanetRef.current !== null) return;
+    const targetY = window.scrollY * 0.01;
+    group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, targetY, Math.min(delta * 3, 1));
   });
-
-  return (
-    <>
-      <Grid
-        args={[40, 40]}
-        position={[0, -2.5, 0]}
-        cellColor={inkColor}
-        sectionColor={inkColor}
-        cellSize={1}
-        sectionSize={4}
-        fadeDistance={22}
-        fadeStrength={1.5}
-        infiniteGrid
-      />
-      <group ref={groupRef}>{children}</group>
-    </>
-  );
+  return null;
 }
 
 // ── Root scene ───────────────────────────────────────────────────────────────
@@ -147,39 +128,58 @@ export default function StackScene() {
   const mood = useMood();
   const reducedMotion = useReducedMotion();
 
-  const ambientIntensity = mood === "daylight" ? 0.6 : mood === "blueprint" ? 0.5 : 0.4;
+  // Shared active planet ref — passed to all planets
+  const activePlanetRef = useRef<number | null>(null);
+  const sceneGroupRef = useRef<THREE.Group>(null);
+
   const paperColor =
     mood === "midnight" ? "#16181C" : mood === "blueprint" ? "#0F2540" : "#F1E9D6";
-  const inkColor =
-    mood === "midnight" ? "#F1E9D6" : mood === "blueprint" ? "#E8F0FF" : "#1B1814";
+  const ambientIntensity = mood === "daylight" ? 0.5 : mood === "blueprint" ? 0.35 : 0.3;
 
   return (
     <Canvas
-      camera={{ fov: 45, position: [0, 4, 8] }}
-      gl={{ alpha: true, antialias: true }}
+      camera={{ fov: 55, position: [0, 0.5, 14] }}
+      gl={{ antialias: true }}
       style={{ width: "100%", height: "100%", background: paperColor }}
     >
-      <CameraController reducedMotion={reducedMotion} />
-
       {/* Lighting */}
-      <ambientLight intensity={ambientIntensity} color={paperColor} />
-      <pointLight position={[4, 6, 4]} color="#E07030" intensity={0.8} />
-      <pointLight position={[-4, 3, 2]} color={paperColor} intensity={0.3} />
+      <ambientLight intensity={ambientIntensity} />
 
-      <SceneGroup reducedMotion={reducedMotion} inkColor={inkColor}>
-        {GROUPS.map((g) => (
-          <StackPlane
-            key={g.label}
-            index={g.index}
-            displayIndex={g.displayIndex}
-            label={g.label}
-            items={g.items}
-            isPrimary={g.isPrimary}
-            position={g.position}
+      {/* Star field — outside scene group so it doesn't rotate with scroll */}
+      <SolarStarField mood={mood} />
+
+      {/* Sun — fixed at origin */}
+      <SolarSun />
+
+      {/* Scroll rotator drives the scene group */}
+      <ScrollRotator
+        groupRef={sceneGroupRef}
+        activePlanetRef={activePlanetRef}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Rotating scene group — planets + certs orbit inside */}
+      <group ref={sceneGroupRef}>
+        {PLANETS.map((planet, i) => (
+          <SolarPlanet
+            key={planet.label}
+            {...planet}
+            planetIndex={i}
+            activePlanetRef={activePlanetRef}
+            reducedMotion={reducedMotion}
           />
         ))}
-        <StackCertPanel certs={CERTS} position={CERT_POSITION} />
-      </SceneGroup>
+
+        {CERTS.map((c, i) => (
+          <CertBody
+            key={c.cert}
+            cert={c.cert}
+            year={c.year}
+            certIndex={i}
+            reducedMotion={reducedMotion}
+          />
+        ))}
+      </group>
     </Canvas>
   );
 }
