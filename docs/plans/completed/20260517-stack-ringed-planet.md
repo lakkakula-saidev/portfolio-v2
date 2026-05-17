@@ -114,41 +114,41 @@ AI & ML panel: `gridColumn: '1 / 3'`
 - Delete: `components/stack/CertBody.tsx`
 - Delete: `components/stack/SolarSun.tsx`
 
-- [ ] grep to confirm `SolarPlanet`, `CertBody`, `SolarSun` are only imported by `StackScene.tsx`
-- [ ] delete `components/stack/SolarPlanet.tsx`, `CertBody.tsx`, `SolarSun.tsx`
-- [ ] replace entire `StackScene.tsx` content — removes all imports of deleted files atomically
-- [ ] add `useMood()` hook (copy pattern from current `StackScene.tsx` before overwrite)
-- [ ] add `useReducedMotion()` hook (copy pattern from current `StackScene.tsx` before overwrite)
-- [ ] add wrapper `<div style={{ position: 'relative', width: '100%', height: '100%', background: '#16181C' }}>`
-- [ ] add `<Canvas camera={{ fov: 50, position: [0, 0, 12] }} gl={{ antialias: true }} style={{ position: 'absolute', inset: 0 }}>`
-- [ ] add `<ambientLight intensity={0.25} />`
-- [ ] add `<pointLight position={[-6, 4, 6]} color="#E07030" intensity={1.4} distance={30} decay={2} />`
-- [ ] add `<SolarStarField mood={mood} />` (reused import, no changes to that file)
-- [ ] add `<group ref={groupRef} position={[3.5, -0.5, 0]}>` — both planet and ring inside
-- [ ] add planet mesh inside group: `<sphereGeometry args={[3, 48, 48]} />`
-- [ ] add ring mesh inside group: `<ringGeometry args={[3.8, 4.6, 64]} />`, `rotation-x={Math.PI * 0.42}`, `side={THREE.DoubleSide}`
-- [ ] add `useFrame` to rotate `groupRef.current.rotation.y += delta * (Math.PI * 2 / 200)` (skip if reducedMotion)
-- [ ] verify no `Html` import from `@react-three/drei` exists in the file
-- [ ] run `npm run build` — must pass with zero TypeScript errors before Task 2
+- [x] grep to confirm `SolarPlanet`, `CertBody`, `SolarSun` are only imported by `StackScene.tsx`
+- [x] delete `components/stack/SolarPlanet.tsx`, `CertBody.tsx`, `SolarSun.tsx`
+- [x] replace entire `StackScene.tsx` content — removes all imports of deleted files atomically
+- [x] add `useMood()` hook (copy pattern from current `StackScene.tsx` before overwrite)
+- [x] add `useReducedMotion()` hook (copy pattern from current `StackScene.tsx` before overwrite)
+- [x] add wrapper `<div style={{ position: 'relative', width: '100%', height: '100%', background: '#16181C' }}>`
+- [x] add `<Canvas camera={{ fov: 50, position: [0, 0, 12] }} gl={{ antialias: true }} style={{ position: 'absolute', inset: 0 }}>`
+- [x] add `<ambientLight intensity={0.25} />`
+- [x] add `<pointLight position={[-6, 4, 6]} color="#E07030" intensity={1.4} distance={30} decay={2} />`
+- [x] add `<SolarStarField mood={mood} />` (reused import, no changes to that file)
+- [x] add `<group ref={groupRef} position={[3.5, -0.5, 0]}>` — both planet and ring inside
+- [x] add planet mesh inside group: `<sphereGeometry args={[3, 48, 48]} />`
+- [x] add ring mesh inside group: `<ringGeometry args={[3.8, 4.6, 64]} />`, `rotation-x={Math.PI * 0.42}`, `side={THREE.DoubleSide}`
+- [x] add `useFrame` to rotate `groupRef.current.rotation.y += delta * (Math.PI * 2 / 200)` (skip if reducedMotion)
+- [x] verify no `Html` import from `@react-three/drei` exists in the file
+- [x] run `npm run build` — must pass with zero TypeScript errors before Task 2
 
 ### Task 2: Add HTML skill panel overlay to StackScene.tsx
 
 **Files:**
 - Modify: `components/stack/StackScene.tsx`
 
-- [ ] define `PANELS` constant: 6 entries with `{ label, index, isPrimary?, items, isCert? }`
-- [ ] define `CERTS` constant: 3 entries with `{ cert, year }`
-- [ ] add `const [visible, setVisible] = useState(false)` + `useEffect(() => setVisible(true), [])`
-- [ ] add overlay `<div data-mood="midnight" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', padding: '48px 40px' }}>` inside wrapper div, after Canvas
-- [ ] implement grid: `display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'12px', maxWidth:'680px'`
-- [ ] each panel div: `position:'relative'`, `background:'rgba(22,24,28,0.88)'`, `backdropFilter:'blur(8px)'`, `border:'1px solid rgba(241,233,214,0.12)'`, `padding:'16px 18px'`, `borderRadius:'2px'`, `pointerEvents:'auto'`
-- [ ] AI & ML panel: `gridColumn: '1 / 3'`
-- [ ] each panel: `opacity: visible ? 1 : 0`, `transform: visible ? 'none' : 'translateX(-24px)'`, `transition: \`opacity ${dur} ease-out ${delay}ms, transform ${dur} ease-out ${delay}ms\`` where `dur = reducedMotion ? '0ms' : '500ms'`
-- [ ] add 4 corner tick `<span>` elements per panel (TL: border-top+border-left, TR: border-top+border-right, BL: border-bottom+border-left, BR: border-bottom+border-right), each `6×6px`, `rgba(241,233,214,0.3)`
-- [ ] panel header: mono font, `fontSize:'10px'`, `letterSpacing:'0.12em'`, index + ` · ` + label; `◈` in orange for isPrimary; amber `#C8904A` accent for certs panel
-- [ ] skill panels: chip row using `<Chip label={item} />` from `@/components/primitives/Chip`
-- [ ] certs panel: list items `≡ CERT NAME` on one line + `VERIFIED · YEAR` in amber beneath, no Chip component
-- [ ] run `npm run build` — zero TypeScript errors required
+- [x] define `PANELS` constant: 6 entries with `{ label, index, isPrimary?, items, isCert? }`
+- [x] define `CERTS` constant: 3 entries with `{ cert, year }`
+- [x] add `const [visible, setVisible] = useState(false)` + `useEffect(() => setVisible(true), [])`
+- [x] add overlay `<div data-mood="midnight" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', padding: '48px 40px' }}>` inside wrapper div, after Canvas
+- [x] implement grid: `display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'12px', maxWidth:'680px'`
+- [x] each panel div: `position:'relative'`, `background:'rgba(22,24,28,0.88)'`, `backdropFilter:'blur(8px)'`, `border:'1px solid rgba(241,233,214,0.12)'`, `padding:'16px 18px'`, `borderRadius:'2px'`, `pointerEvents:'auto'`
+- [x] AI & ML panel: `gridColumn: '1 / 3'`
+- [x] each panel: `opacity: visible ? 1 : 0`, `transform: visible ? 'none' : 'translateX(-24px)'`, `transition: \`opacity ${dur} ease-out ${delay}ms, transform ${dur} ease-out ${delay}ms\`` where `dur = reducedMotion ? '0ms' : '500ms'`
+- [x] add 4 corner tick `<span>` elements per panel (TL: border-top+border-left, TR: border-top+border-right, BL: border-bottom+border-left, BR: border-bottom+border-right), each `6×6px`, `rgba(241,233,214,0.3)`
+- [x] panel header: mono font, `fontSize:'10px'`, `letterSpacing:'0.12em'`, index + ` · ` + label; `◈` in orange for isPrimary; amber `#C8904A` accent for certs panel
+- [x] skill panels: chip row using `<Chip label={item} />` from `@/components/primitives/Chip`
+- [x] certs panel: list items `≡ CERT NAME` on one line + `VERIFIED · YEAR` in amber beneath, no Chip component
+- [x] run `npm run build` — zero TypeScript errors required
 
 ### Task 3: Verify acceptance criteria
 

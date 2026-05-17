@@ -2,12 +2,10 @@
 import { useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import SolarSun from "./SolarSun";
 import SolarStarField from "./SolarStarField";
-import SolarPlanet, { type SolarPlanetProps } from "./SolarPlanet";
-import CertBody from "./CertBody";
+import Chip from "@/components/primitives/Chip";
 
-// ── Mood system ─────────────────────────────────────────────────────────────
+// ── Mood system ──────────────────────────────────────────────────────────────
 type Mood = "daylight" | "midnight" | "blueprint";
 
 function readMoodAttr(): Mood {
@@ -37,149 +35,304 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-// ── Planet data ─────────────────────────────────────────────────────────────
-type PlanetConfig = Omit<SolarPlanetProps,
-  "activePlanetRef" | "reducedMotion" | "planetIndex"
->;
-
-const PLANETS: PlanetConfig[] = [
+// ── Panel + cert data ────────────────────────────────────────────────────────
+const PANELS = [
   {
+    index: "02",
     label: "AI & ML",
-    displayIndex: "02",
     isPrimary: true,
-    color: "#4A90D9",
-    radius: 0.75,
-    orbitRadius: 2.2,
-    speed: 1 / 25,
-    initialPhase: 0,
     items: ["RAG pipelines", "LangChain", "OpenAI APIs", "Scikit-learn", "NumPy", "Agentic AI"],
   },
   {
+    index: "03",
     label: "CLOUD & DEVOPS",
-    displayIndex: "03",
-    color: "#7DE8E8",
-    radius: 0.65,
-    orbitRadius: 3.4,
-    speed: -(1 / 38),
-    initialPhase: Math.PI * 0.4,
     items: ["AWS", "Azure", "Docker", "Kubernetes", "Terraform", "CI/CD", "Linux"],
   },
   {
+    index: "01",
     label: "LANGUAGES",
-    displayIndex: "01",
-    color: "#E8C97A",
-    radius: 0.60,
-    orbitRadius: 4.4,
-    speed: 1 / 55,
-    initialPhase: Math.PI * 0.9,
     items: ["TypeScript", "Python", "Kotlin", "Dart", "SQL", "Java"],
   },
   {
+    index: "04",
     label: "BACKEND",
-    displayIndex: "04",
-    color: "#C88B3A",
-    radius: 0.55,
-    orbitRadius: 5.2,
-    speed: -(1 / 70),
-    initialPhase: Math.PI * 1.4,
     items: ["Spring Boot", "NestJS", "FastAPI", "Node.js", "gRPC"],
   },
   {
+    index: "05",
     label: "FRONTEND & MOBILE",
-    displayIndex: "05",
-    color: "#9B59FF",
-    radius: 0.50,
-    orbitRadius: 6.2,
-    speed: 1 / 90,
-    initialPhase: Math.PI * 1.8,
     items: ["React", "Flutter", "Zustand", "TanStack Query", "Tailwind"],
   },
 ];
 
 const CERTS = [
   { cert: "AWS SOLUTIONS ARCHITECT ASSOCIATE", year: "2024" },
-  { cert: "IBM RAG & AGENTIC AI",              year: "2024" },
+  { cert: "IBM RAG & AGENTIC AI", year: "2024" },
   { cert: "MICROSOFT AZURE — PAAS & CONTAINERS", year: "2023" },
 ];
 
-// ── Scroll-driven Y rotation ─────────────────────────────────────────────────
-function ScrollRotator({
-  groupRef,
-  activePlanetRef,
-  reducedMotion,
-}: {
-  groupRef: React.RefObject<THREE.Group | null>;
-  activePlanetRef: React.MutableRefObject<number | null>;
-  reducedMotion: boolean;
-}) {
-  useFrame((_, delta) => {
-    const group = groupRef.current;
-    if (!group || reducedMotion) return;
-    // Pause rotation while any planet is focused
-    if (activePlanetRef.current !== null) return;
-    const targetY = window.scrollY * 0.01;
-    group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, targetY, Math.min(delta * 3, 1));
-  });
-  return null;
+const DELAYS = [0, 80, 160, 240, 320, 400];
+
+// ── Corner ticks ─────────────────────────────────────────────────────────────
+function CornerTicks() {
+  const base: React.CSSProperties = {
+    position: "absolute",
+    width: "6px",
+    height: "6px",
+    borderStyle: "solid",
+    borderColor: "rgba(241,233,214,0.3)",
+    borderWidth: "0",
+  };
+  return (
+    <>
+      <span style={{ ...base, top: 0, left: 0, borderTopWidth: "1px", borderLeftWidth: "1px" }} />
+      <span style={{ ...base, top: 0, right: 0, borderTopWidth: "1px", borderRightWidth: "1px" }} />
+      <span style={{ ...base, bottom: 0, left: 0, borderBottomWidth: "1px", borderLeftWidth: "1px" }} />
+      <span style={{ ...base, bottom: 0, right: 0, borderBottomWidth: "1px", borderRightWidth: "1px" }} />
+    </>
+  );
 }
 
-// ── Root scene ───────────────────────────────────────────────────────────────
+// ── Skill panel ──────────────────────────────────────────────────────────────
+interface PanelProps {
+  index: string;
+  label: string;
+  isPrimary?: boolean;
+  items: string[];
+  visible: boolean;
+  dur: string;
+  delay: number;
+  gridColumn?: string;
+}
+
+function SkillPanel({ index, label, isPrimary, items, visible, dur, delay, gridColumn }: PanelProps) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        gridColumn,
+        background: "rgba(22,24,28,0.88)",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+        border: "1px solid rgba(241,233,214,0.12)",
+        padding: "16px 18px",
+        borderRadius: "2px",
+        pointerEvents: "auto",
+        opacity: visible ? 1 : 0,
+        transform: visible ? "none" : "translateX(-24px)",
+        transition: `opacity ${dur} ease-out ${delay}ms, transform ${dur} ease-out ${delay}ms`,
+      }}
+    >
+      <CornerTicks />
+      {/* Header */}
+      <div
+        style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: "10px",
+          letterSpacing: "0.12em",
+          color: "rgba(241,233,214,0.55)",
+          textTransform: "uppercase",
+          marginBottom: "12px",
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+        }}
+      >
+        {index} · {label}
+        {isPrimary && (
+          <span style={{ color: "#C8551B", fontSize: "11px" }}>◈</span>
+        )}
+      </div>
+      {/* Chips */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+        {items.map((item) => (
+          <Chip key={item} label={item} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Cert panel ───────────────────────────────────────────────────────────────
+interface CertPanelProps {
+  visible: boolean;
+  dur: string;
+  delay: number;
+}
+
+function CertPanel({ visible, dur, delay }: CertPanelProps) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        background: "rgba(22,24,28,0.88)",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+        border: "1px solid rgba(200,144,74,0.25)",
+        padding: "16px 18px",
+        borderRadius: "2px",
+        pointerEvents: "auto",
+        opacity: visible ? 1 : 0,
+        transform: visible ? "none" : "translateX(-24px)",
+        transition: `opacity ${dur} ease-out ${delay}ms, transform ${dur} ease-out ${delay}ms`,
+      }}
+    >
+      <CornerTicks />
+      {/* Header */}
+      <div
+        style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: "10px",
+          letterSpacing: "0.12em",
+          color: "#C8904A",
+          textTransform: "uppercase",
+          marginBottom: "12px",
+        }}
+      >
+        06 · CERTIFICATIONS
+      </div>
+      {/* Cert list */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {CERTS.map(({ cert, year }) => (
+          <div key={cert}>
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "9px",
+                letterSpacing: "0.08em",
+                color: "rgba(241,233,214,0.85)",
+                textTransform: "uppercase",
+              }}
+            >
+              ≡ {cert}
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "8px",
+                letterSpacing: "0.06em",
+                color: "#C8904A",
+                marginTop: "2px",
+              }}
+            >
+              VERIFIED · {year}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Ringed planet (Three.js, no Html) ────────────────────────────────────────
+function RingedPlanet({ reducedMotion }: { reducedMotion: boolean }) {
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame((_, delta) => {
+    if (reducedMotion || !groupRef.current) return;
+    groupRef.current.rotation.y += delta * ((Math.PI * 2) / 200);
+  });
+
+  return (
+    <group ref={groupRef} position={[3.5, -0.5, 0]}>
+      {/* Planet sphere */}
+      <mesh>
+        <sphereGeometry args={[3, 48, 48]} />
+        <meshStandardMaterial
+          color="#4A5A8A"
+          emissive="#2A3A6A"
+          emissiveIntensity={0.08}
+          roughness={0.7}
+          metalness={0.15}
+        />
+      </mesh>
+      {/* Flat disc ring — RingGeometry for correct planetary appearance */}
+      <mesh rotation-x={Math.PI * 0.42}>
+        <ringGeometry args={[3.8, 4.6, 64]} />
+        <meshStandardMaterial
+          color="#C8904A"
+          emissive="#C8904A"
+          emissiveIntensity={0.12}
+          roughness={0.4}
+          metalness={0.3}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+// ── Root scene ────────────────────────────────────────────────────────────────
 export default function StackScene() {
   const mood = useMood();
   const reducedMotion = useReducedMotion();
+  const [visible, setVisible] = useState(false);
 
-  // Shared active planet ref — passed to all planets
-  const activePlanetRef = useRef<number | null>(null);
-  const sceneGroupRef = useRef<THREE.Group>(null);
+  useEffect(() => {
+    setVisible(true);
+  }, []);
 
-  const paperColor =
-    mood === "midnight" ? "#16181C" : mood === "blueprint" ? "#0F2540" : "#F1E9D6";
-  const ambientIntensity = mood === "daylight" ? 0.5 : mood === "blueprint" ? 0.35 : 0.3;
+  const dur = reducedMotion ? "0ms" : "500ms";
 
   return (
-    <Canvas
-      camera={{ fov: 55, position: [0, 0.5, 14] }}
-      gl={{ antialias: true }}
-      style={{ width: "100%", height: "100%", background: paperColor }}
-    >
-      {/* Lighting */}
-      <ambientLight intensity={ambientIntensity} />
+    <div style={{ position: "relative", width: "100%", height: "100%", background: "#16181C" }}>
+      {/* 3D atmosphere — pure geometry, zero Html */}
+      <Canvas
+        camera={{ fov: 50, position: [0, 0, 12] }}
+        gl={{ antialias: true }}
+        style={{ position: "absolute", inset: 0 }}
+      >
+        <ambientLight intensity={0.25} />
+        <pointLight position={[-6, 4, 6]} color="#E07030" intensity={1.4} distance={30} decay={2} />
+        <SolarStarField mood={mood} />
+        <RingedPlanet reducedMotion={reducedMotion} />
+      </Canvas>
 
-      {/* Star field — outside scene group so it doesn't rotate with scroll */}
-      <SolarStarField mood={mood} />
-
-      {/* Sun — fixed at origin */}
-      <SolarSun />
-
-      {/* Scroll rotator drives the scene group */}
-      <ScrollRotator
-        groupRef={sceneGroupRef}
-        activePlanetRef={activePlanetRef}
-        reducedMotion={reducedMotion}
-      />
-
-      {/* Rotating scene group — planets + certs orbit inside */}
-      <group ref={sceneGroupRef}>
-        {PLANETS.map((planet, i) => (
-          <SolarPlanet
-            key={planet.label}
-            {...planet}
-            planetIndex={i}
-            activePlanetRef={activePlanetRef}
-            reducedMotion={reducedMotion}
+      {/* DOM overlay — data-mood="midnight" forces Chip CSS vars to dark palette */}
+      <div
+        data-mood="midnight"
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          padding: "48px 40px",
+        }}
+      >
+        {/* Row 1: AI & ML (2 cols) · Cloud & DevOps · Languages */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr 1fr",
+            gap: "12px",
+            maxWidth: "680px",
+            marginBottom: "12px",
+          }}
+        >
+          <SkillPanel
+            {...PANELS[0]}
+            visible={visible}
+            dur={dur}
+            delay={DELAYS[0]}
+            gridColumn="1 / 3"
           />
-        ))}
+          <SkillPanel {...PANELS[1]} visible={visible} dur={dur} delay={DELAYS[1]} />
+          <SkillPanel {...PANELS[2]} visible={visible} dur={dur} delay={DELAYS[2]} />
+        </div>
 
-        {CERTS.map((c, i) => (
-          <CertBody
-            key={c.cert}
-            cert={c.cert}
-            year={c.year}
-            certIndex={i}
-            reducedMotion={reducedMotion}
-          />
-        ))}
-      </group>
-    </Canvas>
+        {/* Row 2: Backend · Frontend & Mobile · Certifications */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr 1fr",
+            gap: "12px",
+            maxWidth: "680px",
+          }}
+        >
+          <SkillPanel {...PANELS[3]} visible={visible} dur={dur} delay={DELAYS[3]} />
+          <SkillPanel {...PANELS[4]} visible={visible} dur={dur} delay={DELAYS[4]} />
+          <CertPanel visible={visible} dur={dur} delay={DELAYS[5]} />
+        </div>
+      </div>
+    </div>
   );
 }
