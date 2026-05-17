@@ -1,26 +1,173 @@
 @import "tailwindcss";
 
+/* Import all design tokens */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colors - Daylight (default) */
+  --paper:     #F1E9D6;
+  --paper-2:   #EADFC4;
+  --ink:       #1B1814;
+  --ink-2:     #3A332A;
+  --orange:    #C8551B;
+  --orange-2:  #E27B3A;
+  --amber:     #D89A2E;
+
+  /* Font families */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type scale */
+  --fs-display-1:  84px;
+  --fs-h1:         64px;
+  --fs-h2:         42px;
+  --fs-h3:         22px;
+  --fs-lede:       21px;
+  --fs-body:       15px;
+  --fs-small:      12.5px;
+  --fs-mono-label: 10.5px;
+  --fs-mono-cap:   12px;
+
+  /* Letter spacing */
+  --tracking-tight:  -0.035em;
+  --tracking-snug:   -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.05em;
+  --tracking-wider:  0.14em;
+
+  /* Line height */
+  --leading-display: 0.92;
+  --leading-title:   1.02;
+  --leading-tight:   1.15;
+  --leading-body:    1.5;
+  --leading-loose:   1.85;
+
+  /* Spacing (8-pt) */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  40px;
+  --space-7:  64px;
+  --space-8:  96px;
+  --space-9: 128px;
+  --space-10:160px;
+
+  /* Radius */
+  --radius-0: 0px;
+  --radius-1: 2px;
+  --radius-2: 999px;
+
+  /* Borders */
+  --border-hairline-width: 0.5px;
+  --border-heavy-width: 1.5px;
+
+  /* Layout */
+  --max-w:        1200px;
+  --gutter:       16px;
+  --margin-desk:  40px;
+  --margin-tab:   28px;
+  --margin-mob:   20px;
+
+  /* Motion */
+  --dur-instant: 0ms;
+  --dur-fast:    200ms;
+  --dur-base:    280ms;
+  --dur-slow:    480ms;
+  --dur-page:    600ms;
+  --ease-out:    cubic-bezier(0.2, 0.7, 0.2, 1);
+  --orbit-r1: 38s;
+  --orbit-r2: 64s;
+  --orbit-r3: 110s;
+
+  /* Z-index */
+  --z-content:    0;
+  --z-sticky:    10;
+  --z-overlay:   20;
+  --z-modal:     50;
+  --z-decoration:100;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-mood="midnight"] {
+  --paper:   #16181C;
+  --paper-2: #1E2127;
+  --ink:     #F1E9D6;
+  --ink-2:   #C9C0AC;
 }
 
-@media (prefers-color-scheme: dark) {
+[data-mood="blueprint"] {
+  --paper:   #0F2540;
+  --paper-2: #143258;
+  --ink:     #E8F0FF;
+  --ink-2:   #B8C8E8;
+  --orange:  #FFB45A;
+  --amber:   #FFE08A;
+}
+
+@media (prefers-reduced-motion: reduce) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --dur-fast: 120ms;
+    --dur-base: 120ms;
+    --dur-slow: 120ms;
+    --dur-page: 120ms;
+    --orbit-r1: paused;
+    --orbit-r2: paused;
+    --orbit-r3: paused;
   }
 }
 
+@theme {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-orange: var(--orange);
+  --color-orange-2: var(--orange-2);
+  --color-amber: var(--amber);
+  --font-family-sans: var(--font-sans);
+  --font-family-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  transition: background-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Orbit animations */
+@keyframes orbit-cw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes orbit-ccw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

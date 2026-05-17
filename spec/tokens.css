@@ -1,0 +1,124 @@
+/* spec/tokens.css
+ * Design tokens for the Portfolio. Source of truth: spec/03-tokens.md.
+ * Apply the daylight mood by default. Use [data-mood="midnight"] /
+ * [data-mood="blueprint"] on <body> (or :root) to switch.
+ *
+ * Import once at the top of your global stylesheet.
+ */
+
+:root {
+  /* ── Color · Daylight (default) ────────────────────────────── */
+  --paper:     #F1E9D6;
+  --paper-2:   #EADFC4;
+  --ink:       #1B1814;
+  --ink-2:     #3A332A;
+  --orange:    #C8551B;
+  --orange-2:  #E27B3A;
+  --amber:     #D89A2E;
+
+  /* ── Type families ─────────────────────────────────────────── */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ── Type scale ────────────────────────────────────────────── */
+  --fs-display-1:  84px;
+  --fs-h1:         64px;
+  --fs-h2:         42px;
+  --fs-h3:         22px;
+  --fs-lede:       21px;
+  --fs-body:       15px;
+  --fs-small:      12.5px;
+  --fs-mono-label: 10.5px;
+  --fs-mono-cap:   12px;
+
+  --tracking-tight:  -0.035em;
+  --tracking-snug:   -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.05em;
+  --tracking-wider:  0.14em;
+
+  --leading-display: 0.92;
+  --leading-title:   1.02;
+  --leading-tight:   1.15;
+  --leading-body:    1.5;
+  --leading-loose:   1.85;
+
+  /* ── Spacing (8-pt) ────────────────────────────────────────── */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  40px;
+  --space-7:  64px;
+  --space-8:  96px;
+  --space-9: 128px;
+  --space-10:160px;
+
+  /* ── Radius ────────────────────────────────────────────────── */
+  --radius-0: 0;
+  --radius-1: 2px;
+  --radius-2: 999px;
+
+  /* ── Borders ───────────────────────────────────────────────── */
+  --border-hairline: 0.5px solid var(--ink);
+  --border-heavy:    1.5px solid var(--ink);
+
+  /* ── Layout ────────────────────────────────────────────────── */
+  --max-w:        1200px;
+  --gutter:       16px;
+  --margin-desk:  40px;
+  --margin-tab:   28px;
+  --margin-mob:   20px;
+
+  /* ── Motion ────────────────────────────────────────────────── */
+  --dur-instant: 0ms;
+  --dur-fast:    200ms;
+  --dur-base:    280ms;
+  --dur-slow:    480ms;
+  --dur-page:    600ms;
+
+  --ease-linear:   linear;
+  --ease-out:      cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --orbit-r1: 38s;
+  --orbit-r2: 64s;
+  --orbit-r3: 110s;
+
+  /* ── Z-index ───────────────────────────────────────────────── */
+  --z-content:    0;
+  --z-sticky:    10;
+  --z-overlay:   20;
+  --z-modal:     50;
+  --z-decoration:100;
+}
+
+/* ── Mood · Midnight ─────────────────────────────────────────── */
+[data-mood="midnight"] {
+  --paper:   #16181C;
+  --paper-2: #1E2127;
+  --ink:     #F1E9D6;
+  --ink-2:   #C9C0AC;
+}
+
+/* ── Mood · Blueprint ────────────────────────────────────────── */
+[data-mood="blueprint"] {
+  --paper:   #0F2540;
+  --paper-2: #143258;
+  --ink:     #E8F0FF;
+  --ink-2:   #B8C8E8;
+  --orange:  #FFB45A;
+  --amber:   #FFE08A;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast:    0ms;
+    --dur-base:    0ms;
+    --dur-slow:    0ms;
+    --dur-page:    0ms;
+    /* Orbits become "paused" — bind animation-play-state in JS. */
+  }
+}
