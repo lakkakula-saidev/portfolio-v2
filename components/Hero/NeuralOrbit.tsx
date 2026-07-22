@@ -12,7 +12,7 @@ function readMoodAttr(): Mood {
   return attr === "midnight" || attr === "blueprint" ? attr : "daylight";
 }
 
-function useMood(): Mood {
+export function useMood(): Mood {
   // Lazy initializer reads current mood immediately — no one-frame flash
   const [mood, setMood] = useState<Mood>(readMoodAttr);
   useEffect(() => {
@@ -469,7 +469,7 @@ function SunDisc({ reduced }: { reduced: boolean }) {
 }
 
 // ── OrbitScene ─────────────────────────────────────────────────────────────
-function OrbitScene({ offsetX, mood }: { offsetX: number; mood: Mood }) {
+export function OrbitScene({ offsetX, mood }: { offsetX: number; mood: Mood }) {
   const reduced = useReducedMotion();
 
   return (
@@ -521,6 +521,7 @@ function OrbitScene({ offsetX, mood }: { offsetX: number; mood: Mood }) {
 // ── NeuralOrbit ────────────────────────────────────────────────────────────
 export default function NeuralOrbit() {
   const [offsetX, setOffsetX] = useState(2.5);
+  const [frameloop, setFrameloop] = useState<"always" | "demand">("always");
   const mood = useMood();
 
   useEffect(() => {
@@ -539,12 +540,29 @@ export default function NeuralOrbit() {
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  // Stop the render loop when the tab goes to background.
+  // This prevents iOS Safari from evicting the page due to continuous GPU use,
+  // which is the root cause of the "random reload" on mobile.
+  useEffect(() => {
+    function handleVisibility() {
+      setFrameloop(document.visibilityState === "visible" ? "always" : "demand");
+    }
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
   return (
     <Canvas
       camera={{ position: [0, 4.5, 7], fov: 52 }}
       style={{ background: "transparent" }}
+      frameloop={frameloop}
       dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener("webglcontextlost", (e: Event) => {
+          e.preventDefault();
+        }, false);
+      }}
     >
       <OrbitScene offsetX={offsetX} mood={mood} />
     </Canvas>

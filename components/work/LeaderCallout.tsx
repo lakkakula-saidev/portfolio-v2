@@ -2,21 +2,28 @@
 
 interface LeaderCalloutProps {
   active: boolean;
-  figLabel: string;
+  calloutHeader: string;
   achievements: string[];
+  stack: string[];
   domain: string;
   yearRange: string;
   projectCount: number;
+  projectCountDisplay?: string;
+  isProject: boolean;
 }
 
 export default function LeaderCallout({
   active,
-  figLabel,
+  calloutHeader,
   achievements,
+  stack,
   domain,
   yearRange,
   projectCount,
+  projectCountDisplay,
+  isProject,
 }: LeaderCalloutProps) {
+  const countLabel = projectCountDisplay ?? String(projectCount);
   return (
     <>
       <style>{`
@@ -51,10 +58,19 @@ export default function LeaderCallout({
           color: var(--ink);
           line-height: var(--leading-body);
         }
+        .callout-stack {
+          font-family: var(--font-mono);
+          font-size: var(--fs-mono-label);
+          color: var(--orange);
+          letter-spacing: var(--tracking-wide);
+          opacity: 0.75;
+          line-height: var(--leading-loose);
+          margin-top: var(--space-3);
+        }
       `}</style>
 
       <div className={`callout-panel${active ? " is-active" : ""}`} aria-hidden="true">
-        {/* FIG label */}
+        {/* Company / client header */}
         <div
           style={{
             fontFamily: "var(--font-mono)",
@@ -62,9 +78,10 @@ export default function LeaderCallout({
             letterSpacing: "var(--tracking-wider)",
             color: "var(--orange)",
             marginBottom: "var(--space-2)",
+            textTransform: "uppercase",
           }}
         >
-          {figLabel}
+          {calloutHeader}
         </div>
 
         {/* Hairline rule */}
@@ -77,7 +94,7 @@ export default function LeaderCallout({
 
         {/* Achievement bullets */}
         <div style={{ marginBottom: "var(--space-3)" }}>
-          {achievements.slice(0, 3).map((text, i) => (
+          {achievements.slice(0, 4).map((text, i) => (
             <div key={i} className="callout-achievement">
               <span className="callout-arrow">→</span>
               <span className="callout-achievement-text">{text}</span>
@@ -85,24 +102,54 @@ export default function LeaderCallout({
           ))}
         </div>
 
-        {/* Meta footer */}
-        <div
-          style={{
-            borderTop: "0.5px dashed color-mix(in oklab, var(--ink) 25%, transparent)",
-            paddingTop: "var(--space-3)",
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--fs-mono-label)",
-            letterSpacing: "var(--tracking-wide)",
-            color: "var(--ink-2)",
-            lineHeight: "var(--leading-loose)",
-          }}
-        >
-          {domain}
-          <br />
-          {projectCount} {projectCount === 1 ? "PROJECT" : "PROJECTS"}
-          <br />
-          {yearRange}
-        </div>
+        {/* Stack — shown for both roles and projects */}
+        {stack.length > 0 && (
+          <div className="callout-stack">
+            {stack.join(" · ")}
+          </div>
+        )}
+
+        {/* Meta footer — role only */}
+        {!isProject && (
+          <div
+            style={{
+              borderTop: "0.5px dashed color-mix(in oklab, var(--ink) 25%, transparent)",
+              marginTop: "var(--space-3)",
+              paddingTop: "var(--space-3)",
+              fontFamily: "var(--font-mono)",
+              fontSize: "var(--fs-mono-label)",
+              letterSpacing: "var(--tracking-wide)",
+              color: "var(--ink-2)",
+              lineHeight: "var(--leading-loose)",
+            }}
+          >
+            {domain}
+            <br />
+            {countLabel} {projectCount === 1 && !projectCountDisplay ? "PROJECT" : "PROJECTS"}
+            <br />
+            {yearRange}
+          </div>
+        )}
+
+        {/* Domain + year — project only */}
+        {isProject && (
+          <div
+            style={{
+              borderTop: "0.5px dashed color-mix(in oklab, var(--ink) 25%, transparent)",
+              marginTop: "var(--space-3)",
+              paddingTop: "var(--space-3)",
+              fontFamily: "var(--font-mono)",
+              fontSize: "var(--fs-mono-label)",
+              letterSpacing: "var(--tracking-wide)",
+              color: "var(--ink-2)",
+              lineHeight: "var(--leading-loose)",
+            }}
+          >
+            {domain}
+            <br />
+            {yearRange}
+          </div>
+        )}
       </div>
     </>
   );

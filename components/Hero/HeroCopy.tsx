@@ -86,7 +86,9 @@ export default function HeroCopy() {
         <br />
         ACCENTURE SONG
         <br />
-        MSc COMPUTATIONAL SCIENCE · UNIVERSITÄT ROSTOCK
+        MSc COMPUTATIONAL SCIENCE
+        <br />
+        <span style={{ whiteSpace: "nowrap" }}>UNIVERSITÄT ROSTOCK</span>
         <br />
         RWTH AACHEN
       </div>

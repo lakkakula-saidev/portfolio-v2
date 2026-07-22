@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import LivePill from "@/components/primitives/LivePill";
 import type { WorkNode } from "@/lib/work-nodes";
 
@@ -22,6 +22,7 @@ export default function SchematicBlock({
   const label = `U${index + 1} · ${node.company ?? node.title}`;
   const blockRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useRef(false);
+  const [hoveredProject, setHoveredProject] = useState<string | null>(null);
 
   useEffect(() => {
     reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -109,8 +110,9 @@ export default function SchematicBlock({
           transition: border-color var(--dur-fast) var(--ease-out),
                       padding-left var(--dur-fast) var(--ease-out);
           padding-bottom: 1px;
+          cursor: default;
         }
-        .project-link:hover {
+        .project-link.is-hovered {
           border-bottom-color: var(--orange);
           padding-left: 4px;
         }
@@ -169,6 +171,7 @@ export default function SchematicBlock({
         onMouseEnter={() => onActivate(node.id)}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => {
+          setHoveredProject(null);
           onActivate(null);
           handleMouseLeave();
         }}
@@ -258,31 +261,28 @@ export default function SchematicBlock({
         {projects.map((project, i) => {
           const isLast = i === projects.length - 1;
           const connector = isLast ? "└─" : "├─";
+          const isProjectHovered = hoveredProject === project.id;
 
           return (
-            <div key={project.id} className="project-tree-item">
+            <div
+              key={project.id}
+              className="project-tree-item"
+              onMouseEnter={() => {
+                setHoveredProject(project.id);
+                onActivate(project.id);
+              }}
+              onMouseLeave={() => {
+                setHoveredProject(null);
+                onActivate(node.id);
+              }}
+            >
               <span className="tree-connector">{connector}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                {project.href ? (
-                  <a href={project.href} className="project-link">
-                    {project.title}
-                  </a>
-                ) : (
-                  project.title
-                )}
+                <span className={`project-link${isProjectHovered ? " is-hovered" : ""}`}>
+                  {project.title}
+                </span>
               </span>
               <span className="project-year">{project.year}</span>
-              {project.href && (
-                <span
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--fs-mono-cap)",
-                    color: "var(--orange)",
-                  }}
-                >
-                  →
-                </span>
-              )}
             </div>
           );
         })}

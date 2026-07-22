@@ -2,6 +2,9 @@
 
 /* Import all design tokens */
 :root {
+  /* Navbar offset: top(16px) + height(48px) — used by full-viewport pages that must clear the floating nav */
+  --nav-offset: 64px;
+
   /* Colors - Daylight (default) */
   --paper:     #F1E9D6;
   --paper-2:   #EADFC4;
@@ -16,15 +19,16 @@
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Type scale */
-  --fs-display-1:  84px;
-  --fs-h1:         64px;
-  --fs-h2:         42px;
-  --fs-h3:         22px;
-  --fs-lede:       21px;
-  --fs-body:       15px;
-  --fs-small:      12.5px;
-  --fs-mono-label: 10.5px;
-  --fs-mono-cap:   12px;
+  --fs-display-1:   92px;
+  --fs-h1:          72px;
+  --fs-h2:          48px;
+  --fs-h3:          24px;
+  --fs-lede:        23px;
+  --fs-body:        17px;
+  --fs-small:       14px;
+  --fs-mono-label:  12px;
+  --fs-mono-cap:    13.5px;
+  --fs-annotation:  11px;  /* coords, fig labels, decorative metadata */
 
   /* Letter spacing */
   --tracking-tight:  -0.035em;
@@ -32,6 +36,13 @@
   --tracking-normal: 0;
   --tracking-wide:   0.05em;
   --tracking-wider:  0.14em;
+  --tracking-mono:   0.08em; /* standard mono text spacing */
+
+  /* Opacity scale — text hierarchy */
+  --opacity-full:      1;
+  --opacity-high:      0.75;  /* secondary body text */
+  --opacity-mid:       0.5;   /* metadata, labels */
+  --opacity-low:       0.28;  /* ghost / decorative */
 
   /* Line height */
   --leading-display: 0.92;
@@ -154,6 +165,22 @@ body {
   outline-offset: 2px;
 }
 
+.mood-btn { opacity: 0.6; transition: opacity var(--dur-fast) var(--ease-out); }
+@media (hover: hover) { .mood-btn:hover { opacity: 1; } }
+
+/* DocBar: tighter side margins on mobile so all 5 icons + MoodToggle fit */
+@media (max-width: 639px) {
+  .docbar {
+    left: 12px !important;
+    right: 12px !important;
+  }
+  /* Prevent the Three.js canvas from intercepting touch events
+     that belong to fixed UI above it (DocBar, MoodToggle) */
+  .hero-canvas-wrapper canvas {
+    pointer-events: none !important;
+  }
+}
+
 /* Orbit animations */
 @keyframes orbit-cw {
   from { transform: rotate(0deg); }
@@ -170,4 +197,24 @@ body {
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+@keyframes travel-dot {
+  from { top: 4px; opacity: 1; }
+  to   { top: calc(100% - 4px); opacity: 0; }
+}
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes contact-trace {
+  from { transform: scaleX(0); transform-origin: left; opacity: 1; }
+  to   { transform: scaleX(1); transform-origin: left; opacity: 0; }
+}
+@keyframes channel-connect {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes channel-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
 }

@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# personal photo originals — only public/photo.jpg is used on the site
+/public/private photos/
+
+# local Claude Code settings (machine-specific paths)
+.claude/settings.local.json

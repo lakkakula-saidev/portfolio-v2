@@ -70,7 +70,7 @@ export default function WorkSchematic() {
             const projects = WORK_NODES.filter(
               (n) => n.type === "project" && n.roleId === role.id
             );
-            const ghostYear = role.year.replace(/\s*→.*/, "").trim();
+            const ghostYear = /\d{4}/.exec(role.year)?.[0] ?? "";
 
             return (
               <div key={role.id} className="role-section">
@@ -93,11 +93,14 @@ export default function WorkSchematic() {
         <div className="work-callout-col">
           <LeaderCallout
             active={activeNode !== null}
-            figLabel={activeNode?.figLabel ?? ""}
+            calloutHeader={activeNode?.company ?? activeNode?.title ?? ""}
             achievements={activeNode?.achievements ?? []}
+            stack={activeNode?.stack ?? []}
             domain={activeNode?.domain ?? ""}
             yearRange={activeNode?.yearRange ?? ""}
             projectCount={activeProjects.length}
+            projectCountDisplay={activeNode?.projectCountDisplay}
+            isProject={activeNode?.type === "project"}
           />
         </div>
       </div>

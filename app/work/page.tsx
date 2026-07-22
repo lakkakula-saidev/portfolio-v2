@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import StarBackground from "@/components/work/StarBackground";
-import RegistrationMark from "@/components/work/RegistrationMark";
 import WorkSchematic from "@/components/work/WorkSchematic";
 
 export const metadata: Metadata = {
@@ -15,12 +14,6 @@ export default function WorkPage() {
       {/* Layer 1 — star background (fixed, behind everything) */}
       <StarBackground />
 
-      {/* Registration marks — fixed at viewport corners */}
-      <RegistrationMark corner="tl" />
-      <RegistrationMark corner="tr" />
-      <RegistrationMark corner="bl" />
-      <RegistrationMark corner="br" />
-
       {/* Page content */}
       <div
         style={{
@@ -32,7 +25,7 @@ export default function WorkPage() {
             "calc(48px + var(--space-7)) var(--margin-desk) var(--space-10)",
         }}
       >
-        {/* Corner schematic label */}
+        {/* Corner annotation */}
         <div
           aria-hidden="true"
           style={{
@@ -48,7 +41,7 @@ export default function WorkPage() {
             pointerEvents: "none",
           }}
         >
-          FIG. 03 · TIMELINE
+          TIMELINE
           <br />
           TRACK RECORD · 3 ROLES
           <br />

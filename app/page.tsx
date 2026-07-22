@@ -38,7 +38,12 @@ export default function HomePage() {
         .hero-canvas-wrapper {
           position: absolute;
           inset: 0;
-          padding-top: 48px;
+          /* Push canvas below the fixed navbar (48px tall + 16px top offset = 64px).
+             This prevents the R3F canvas from registering pointer events in the
+             navbar zone on touch devices, where pointer capture can steal taps
+             away from fixed elements even when z-index is correct. */
+          top: 64px;
+          padding-top: 0;
         }
         .hero-copy-wrapper {
           position: relative;
@@ -96,10 +101,6 @@ export default function HomePage() {
             height: 380px;
             flex-shrink: 0;
           }
-          /* Corner label too small on mobile — remove it. */
-          .hero-corner-label {
-            display: none;
-          }
         }
       `}</style>
 
@@ -111,30 +112,6 @@ export default function HomePage() {
       {/* Copy overlay — pointer-events: none lets clicks pass to canvas */}
       <div className="hero-copy-wrapper">
         <HeroCopy />
-      </div>
-
-      {/* Corner label */}
-      <div
-        className="hero-corner-label"
-        style={{
-          position: "absolute",
-          top: "72px",
-          right: "24px",
-          zIndex: 2,
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--fs-mono-label)",
-          color: "rgba(200,85,27,0.55)",
-          letterSpacing: "var(--tracking-wider)",
-          textAlign: "right",
-          lineHeight: "var(--leading-loose)",
-          pointerEvents: "none",
-        }}
-      >
-        FIG. 01 · INDEX
-        <br />
-        NEURAL ORBIT · 5 DOMAINS
-        <br />
-        2026
       </div>
     </div>
   );

@@ -66,24 +66,6 @@ export default function OrbitFallback() {
         />
       </div>
 
-      {/* Corner label */}
-      <div
-        style={{
-          position: "absolute",
-          top: "24px",
-          right: "24px",
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--fs-mono-label)",
-          color: "rgba(200,85,27,0.5)",
-          letterSpacing: "var(--tracking-wider)",
-          textAlign: "right",
-          lineHeight: "var(--leading-loose)",
-        }}
-      >
-        FIG. 01 · INDEX
-        <br />
-        NEURAL ORBIT · 5 DOMAINS
-      </div>
     </div>
   );
 }
