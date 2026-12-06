@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local Claude Code settings (machine-specific paths)
 .claude/settings.local.json
+
+# Plan.md file
+plan.md
